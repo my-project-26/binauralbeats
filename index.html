@@ -236,7 +236,7 @@ function genRain(n,sr){
   for(let j=0;j<len&&pos+j<n;j++){const h=j<an?0.5-0.5*Math.cos(Math.PI*j/an):Math.exp(-(j-an)/ab);ph+=2*Math.PI*hz*(1-0.25*Math.min(1,j/(ab*3)))/sr;a[pos+j]+=Math.sin(ph)*h*amp;}}
  return a;}
 /* Waldregen: gleichmäßiges Rauschen in der Klangfarbe echten Regens im Wald, dazu etwa drei weiche Tropfen pro Sekunde. Komplett berechnet, keine Aufnahme. */
-const FOREST_PK=0.46;
+const FOREST_PK=0.62;
 function genForest(n,sr){
  const a=new Float32Array(n),baender=[[250,0.74],[500,1.31],[1000,0.73],[4000,0.18],[8000,0.17]];
  for(const [c,g] of baender){if(c>sr*0.4)continue;const w=2*Math.PI*c/sr,al=Math.sin(w)/2,a0=1+al,k=al/a0*g,p=-2*Math.cos(w)/a0,q=(1-al)/a0;let x1=0,x2=0,y1=0,y2=0;
