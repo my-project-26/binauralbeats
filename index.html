@@ -77,7 +77,7 @@ h2{font-size:15px;margin-bottom:10px}
   <header>
     <h1>Binaural Beats</h1>
     <div class="sub">Frequenzen + Regen &amp; Meer für Schlaf, Ruhe, Fokus und Energie</div>
-    <div class="sub" style="opacity:.75">Version 5 · neuer Regen</div>
+    <div class="sub" style="opacity:.75">Version 6 · neuer Regen</div>
   </header>
 
   <div class="stage">
@@ -154,23 +154,23 @@ h2{font-size:15px;margin-bottom:10px}
 <script>
 const CATS=[{id:'alle',n:'Alle'},{id:'schlaf',n:'😴 Schlaf'},{id:'ruhe',n:'🧘 Entspannung'},{id:'fokus',n:'🎯 Fokus'},{id:'energie',n:'⚡ Energie'},{id:'kreativ',n:'🎨 Kreativ'}];
 const COLORS={schlaf:'#7c8cff',ruhe:'#4fd1b0',fokus:'#ffb547',energie:'#ff6b6b',kreativ:'#c38bff'};
-const LAYERS=[{id:'rain',n:'🌧️ Regen',max:1.0},{id:'forest',n:'🌳 Waldregen',max:1.0},{id:'ocean',n:'🌊 Meer',max:1.3},{id:'brown',n:'🟤 Braunes Rauschen',max:0.8},{id:'pink',n:'🌸 Rosa Rauschen',max:0.45}];
-const L=(rain=0,ocean=0,brown=0,pink=0,forest=0)=>({rain,forest,ocean,brown,pink});
+const LAYERS=[{id:'rain',n:'🌧️ Regen',max:1.0},{id:'ocean',n:'🌊 Meer',max:1.3},{id:'brown',n:'🟤 Braunes Rauschen',max:0.8},{id:'pink',n:'🌸 Rosa Rauschen',max:0.45}];
+const L=(rain=0,ocean=0,brown=0,pink=0)=>({rain,ocean,brown,pink});
 const PRESETS=[
- {id:'einschlafen',cat:'schlaf',name:'Einschlafen',desc:'Gleitet von Theta langsam in Delta, dazu sanfter Regen.',carrier:120,start:7,end:3,ramp:20,layers:L(45,0,0,0,50),beat:28,timer:45},
+ {id:'einschlafen',cat:'schlaf',name:'Einschlafen',desc:'Gleitet von Theta langsam in Delta, dazu sanfter Regen.',carrier:120,start:7,end:3,ramp:20,layers:L(60),beat:28,timer:45},
  {id:'tiefschlaf',cat:'schlaf',name:'Tiefschlaf',desc:'Ruhiges Delta mit Meeresrauschen für die ganze Nacht.',carrier:100,start:3,end:1.5,ramp:15,layers:L(0,65),beat:24,timer:90},
- {id:'regenschlaf',cat:'schlaf',name:'Regen + Meer',desc:'Regen und Brandung gemischt, darunter Delta.',carrier:110,start:4,end:2,ramp:15,layers:L(30,45,0,0,38),beat:22,timer:60},
+ {id:'regenschlaf',cat:'schlaf',name:'Regen + Meer',desc:'Regen und Brandung gemischt, darunter Delta.',carrier:110,start:4,end:2,ramp:15,layers:L(45,45),beat:22,timer:60},
  {id:'powernap',cat:'schlaf',name:'Power Nap',desc:'20 Minuten abschalten: Alpha gleitet nach Theta.',carrier:150,start:10,end:5,ramp:5,layers:L(0,0,35),beat:28,timer:20},
- {id:'entspannung',cat:'ruhe',name:'Entspannung',desc:'Klassisches Alpha zum Runterkommen.',carrier:200,start:10,end:10,ramp:0,layers:L(30,0,0,0,35),beat:28,timer:30},
+ {id:'entspannung',cat:'ruhe',name:'Entspannung',desc:'Klassisches Alpha zum Runterkommen.',carrier:200,start:10,end:10,ramp:0,layers:L(40),beat:28,timer:30},
  {id:'stress',cat:'ruhe',name:'Stressabbau',desc:'Von 12 auf 8 Hz – den Kopf langsam leeren.',carrier:180,start:12,end:8,ramp:10,layers:L(0,50),beat:28,timer:30},
  {id:'meditation',cat:'ruhe',name:'Meditation',desc:'Tiefes Theta für Meditation und Atemübungen.',carrier:160,start:6,end:6,ramp:0,layers:L(0,0,0,20),beat:34,timer:20},
  {id:'deepfocus',cat:'fokus',name:'Deep Focus · Lernen',desc:'Low-Beta 14 Hz mit braunem Rauschen gegen Ablenkung. 50 Minuten, dann Pause.',carrier:220,start:14,end:14,ramp:0,layers:L(0,0,50),beat:30,timer:50},
  {id:'gamma',cat:'fokus',name:'Gamma 40 Hz',desc:'Für kurze, sehr intensive Konzentrationsphasen (25 Min).',carrier:250,start:40,end:40,ramp:0,layers:L(0,0,0,25),beat:24,timer:25},
- {id:'lesen',cat:'fokus',name:'Lesen & Verstehen',desc:'SMR 12 Hz: ruhig-wach, gut für lange Texte.',carrier:200,start:12,end:12,ramp:0,layers:L(20,0,20,0,22),beat:28,timer:45},
+ {id:'lesen',cat:'fokus',name:'Lesen & Verstehen',desc:'SMR 12 Hz: ruhig-wach, gut für lange Texte.',carrier:200,start:12,end:12,ramp:0,layers:L(25,0,20),beat:28,timer:45},
  {id:'motivation',cat:'energie',name:'Motivation',desc:'Beta 18 Hz für Antrieb und Wachheit.',carrier:240,start:18,end:18,ramp:0,layers:L(),beat:32,timer:30},
  {id:'morgen',cat:'energie',name:'Morgen-Boost',desc:'Wacht mit dir auf: 8 → 18 Hz in 10 Minuten.',carrier:220,start:8,end:18,ramp:10,layers:L(0,20),beat:32,timer:15},
  {id:'workout',cat:'energie',name:'Workout',desc:'Hohes Beta 22 Hz fürs Training.',carrier:260,start:22,end:22,ramp:0,layers:L(),beat:36,timer:60},
- {id:'kreativ',cat:'kreativ',name:'Kreativ-Flow',desc:'Alpha/Theta-Grenze (7,83 Hz) für Ideen und Brainstorming.',carrier:200,start:7.83,end:7.83,ramp:0,layers:L(22,0,0,0,26),beat:30,timer:30},
+ {id:'kreativ',cat:'kreativ',name:'Kreativ-Flow',desc:'Alpha/Theta-Grenze (7,83 Hz) für Ideen und Brainstorming.',carrier:200,start:7.83,end:7.83,ramp:0,layers:L(30),beat:30,timer:30},
  {id:'tagtraum',cat:'kreativ',name:'Tagtraum',desc:'Theta 5,5 Hz mit Meer – Gedanken schweifen lassen.',carrier:170,start:5.5,end:5.5,ramp:0,layers:L(0,40),beat:30,timer:30}
 ];
 const TIMERS=[0,15,20,25,30,45,50,60,90];
@@ -236,7 +236,7 @@ function genRain(n,sr){
   for(let j=0;j<len&&pos+j<n;j++){const h=j<an?0.5-0.5*Math.cos(Math.PI*j/an):Math.exp(-(j-an)/ab);ph+=2*Math.PI*hz*(1-0.25*Math.min(1,j/(ab*3)))/sr;a[pos+j]+=Math.sin(ph)*h*amp;}}
  return a;}
 /* Waldregen: gleichmäßiges Rauschen in der Klangfarbe echten Regens im Wald, dazu etwa drei weiche Tropfen pro Sekunde. Komplett berechnet, keine Aufnahme. */
-const FOREST_PK=0.62;
+const FOREST_PK=0.62,MIX_WALD=0.6,MIX_WEICH=0.75; // Regen = Waldregen mit weichem Regen
 function genForest(n,sr){
  const a=new Float32Array(n),baender=[[250,0.74],[500,1.31],[1000,0.73],[4000,0.18],[8000,0.17]];
  for(const [c,g] of baender){if(c>sr*0.4)continue;const w=2*Math.PI*c/sr,al=Math.sin(w)/2,a0=1+al,k=al/a0*g,p=-2*Math.cos(w)/a0,q=(1-al)/a0;let x1=0,x2=0,y1=0,y2=0;
@@ -286,8 +286,8 @@ function buildLayers(){
  const brownBuf=makeLoop(20,2,genBrown),pinkBuf=makeLoop(16,2,genPink),rainBuf=makeLoop(24,2,genRain,RAIN_PK),forestBuf=makeLoop(27,2,genForest,FOREST_PK);
  G.lg={};LAYERS.forEach(l=>{const g=ctx.createGain();g.gain.value=layerCurve(l.id,state.layers[l.id]||0);g.connect(G.fade);G.lg[l.id]=g;});
  // Regen
- const rlp=ctx.createBiquadFilter();rlp.type='lowpass';rlp.frequency.value=3200;src(rainBuf).connect(rlp);rlp.connect(G.lg.rain);
- src(forestBuf).connect(G.lg.forest);
+ const rlp=ctx.createBiquadFilter();rlp.type='lowpass';rlp.frequency.value=3200;src(rainBuf).connect(rlp);const mw=ctx.createGain(),mf=ctx.createGain();mw.gain.value=MIX_WEICH;mf.gain.value=MIX_WALD;rlp.connect(mw);mw.connect(G.lg.rain);
+ src(forestBuf).connect(mf);mf.connect(G.lg.rain);
  // Meer: tiefes Rauschen, dessen Filter und Lautstärke langsam wie Wellen an- und abschwellen
  const of=ctx.createBiquadFilter();of.type='lowpass';of.frequency.value=700;of.Q.value=0.4;
  const oa=ctx.createGain();oa.gain.value=0.55;
@@ -377,7 +377,7 @@ let noiseCache=null;
 function getNoise(){if(!noiseCache)noiseCache={forest:loopData(25,2,genForest,OSR,FOREST_PK),rain:loopData(25,2,genRain,OSR,RAIN_PK),brown:loopData(20,2,genBrown,OSR),pink:loopData(20,2,genPink,OSR)};return noiseCache;}
 function makeEngine(cfg){
  const nz=getNoise(),sr=OSR;
- const gb=beatCurve(cfg.beat),gr=layerCurve('rain',cfg.layers.rain||0),gf=layerCurve('forest',cfg.layers.forest||0),go=layerCurve('ocean',cfg.layers.ocean||0),gw=layerCurve('brown',cfg.layers.brown||0),gp=layerCurve('pink',cfg.layers.pink||0);
+ const gb=beatCurve(cfg.beat),gr=layerCurve('rain',cfg.layers.rain||0),go=layerCurve('ocean',cfg.layers.ocean||0),gw=layerCurve('brown',cfg.layers.brown||0),gp=layerCurve('pink',cfg.layers.pink||0);
  const RL=nz.rain[0].length,BL=nz.brown[0].length,PL=nz.pink[0].length,BO=BL>>1;
  const rk=1-Math.exp(-TAU*3200/sr),hk=1-Math.exp(-TAU*1800/sr);
  let phL=0,phR=0,phC=0,phM=0,oG=0.55,fG=0.12,b0=0,b1=0,b2=0,a1=0,a2=0;
@@ -396,7 +396,7 @@ function makeEngine(cfg){
     rl[ch]+=rk*(nz.rain[ch][ri]-rl[ch]);
     const ov=nz.brown[ch][oi],y=b0*ov+b1*x1[ch]+b2*x2[ch]-a1*y1[ch]-a2*y2[ch];x2[ch]=x1[ch];x1[ch]=ov;y2[ch]=y1[ch];y1[ch]=y;
     const pv=nz.pink[ch][pi];hl[ch]+=hk*(pv-hl[ch]);
-    const lay=rl[ch]*gr+nz.forest[ch][ri]*gf+(y*oG+(pv-hl[ch])*fG)*go+nz.brown[ch][bi]*gw+pv*gp;
+    const lay=(rl[ch]*MIX_WEICH+nz.forest[ch][ri]*MIX_WALD)*gr+(y*oG+(pv-hl[ch])*fG)*go+nz.brown[ch][bi]*gw+pv*gp;
     if(ch===0)L+=lay;else R+=lay;}
    const g=gainAt(n)*1.3;L*=g;R*=g;
    L=L*(27+L*L)/(27+9*L*L);R=R*(27+R*R)/(27+9*R*R);
