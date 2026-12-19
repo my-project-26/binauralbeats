@@ -217,24 +217,32 @@ function genWhite(n){const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=Math.r
 function genPink(n){const a=new Float32Array(n);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
  for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=0.99886*b0+w*0.0555179;b1=0.99332*b1+w*0.0750759;b2=0.969*b2+w*0.153852;b3=0.8665*b3+w*0.3104856;b4=0.55*b4+w*0.5329522;b5=-0.7616*b5-w*0.016898;a[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11;b6=w*0.115926;}return a;}
 function genBrown(n){const a=new Float32Array(n);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=(l+0.02*w)/1.02;a[i]=l*3.5;}return a;}
+const RAIN_PK=0.55; // Lautstärke wie beim alten Regen
+/* Regen: weiches Rauschen, viele feine Tröpfchen, wenige tiefe Tropfen. Keine hellen Töne und kein harter Anschlag, sonst klirrt es. */
 function genRain(n,sr){
- const p=genPink(n),a=new Float32Array(n);
- const k=Math.exp(-2*Math.PI*450/sr);let lp=0,env=0.6,target=0.6;const ec=1/(sr*1.8);
- for(let i=0;i<n;i++){if(i%Math.floor(sr*1.5)===0)target=0.45+Math.random()*0.55;env+=(target-env)*ec;lp=lp*k+(1-k)*p[i];a[i]=(p[i]-lp)*0.9*env;}
- const drops=Math.floor(n/sr*38);
- for(let d=0;d<drops;d++){const pos=Math.floor(Math.random()*n),len=Math.floor(sr*(0.002+Math.random()*0.012)),amp=0.08+Math.pow(Math.random(),3)*0.7;
-  const plip=Math.random()<0.25,fq=1800+Math.random()*3500;
-  for(let j=0;j<len*4&&pos+j<n;j++){const e=Math.exp(-j/len);let s=(Math.random()*2-1)*e;if(plip)s=s*0.4+Math.sin(2*Math.PI*fq*j/sr)*e*0.6;a[pos+j]+=s*amp;}}
+ const p=genPink(n),a=new Float32Array(n),f=hz=>1-Math.exp(-2*Math.PI*hz/sr);
+ // Tröpfchen: ungleichmäßig dichtes Prasseln aus kurzen, weich einsetzenden Rauschstößen
+ const t=new Float32Array(n),feine=Math.floor(n/sr*170);
+ for(let d=0;d<feine;d++){const pos=Math.floor(Math.random()*n),an=sr*(0.0015+Math.random()*0.002),ab=sr*(0.004+Math.random()*0.012),amp=0.08+Math.pow(Math.random(),4)*0.75,len=Math.floor(an+ab*5);
+  for(let j=0;j<len&&pos+j<n;j++){const h=j<an?0.5-0.5*Math.cos(Math.PI*j/an):Math.exp(-(j-an)/ab);t[pos+j]+=(Math.random()*2-1)*h*amp;}}
+ // Grundrauschen plus Prasseln, oben und unten sanft begrenzt
+ const kt=f(260),kh=f(3400);let tief=0,h1=0,h2=0,env=0.8,ziel=0.8;const ke=1/(sr*2.5),schritt=Math.floor(sr*2);
+ for(let i=0;i<n;i++){if(i%schritt===0)ziel=0.68+Math.random()*0.32;env+=(ziel-env)*ke;
+  const x=p[i]*0.8+t[i];tief+=kt*(x-tief);h1+=kh*(x-tief*0.9-h1);h2+=kh*(h1-h2);a[i]=h2*env;}
+ // einzelne dumpfe Tropfen, wie auf Laub oder Holz
+ const tropfen=Math.floor(n/sr*5);
+ for(let d=0;d<tropfen;d++){const pos=Math.floor(Math.random()*n),hz=260+Math.random()*420,an=sr*0.005,ab=sr*(0.012+Math.random()*0.02),amp=0.03+Math.pow(Math.random(),2)*0.09,len=Math.floor(an+ab*6);let ph=0;
+  for(let j=0;j<len&&pos+j<n;j++){const h=j<an?0.5-0.5*Math.cos(Math.PI*j/an):Math.exp(-(j-an)/ab);ph+=2*Math.PI*hz*(1-0.25*Math.min(1,j/(ab*3)))/sr;a[pos+j]+=Math.sin(ph)*h*amp;}}
  return a;}
 /* nahtlose Schleife: Ende wird in den Anfang übergeblendet */
-function loopData(secs,ch,gen,sr){
+function loopData(secs,ch,gen,sr,spitze=0.85){
  const N=Math.round(secs*sr),F=Math.floor(sr*1.2),out=[];
  for(let c=0;c<ch;c++){const raw=gen(N+F,sr),d=new Float32Array(N);let pk=0;
   for(let i=0;i<N;i++){let v;if(i<F){const w=i/F*Math.PI/2;v=raw[i]*Math.sin(w)+raw[N+i]*Math.cos(w);}else v=raw[i];d[i]=v;const av=Math.abs(v);if(av>pk)pk=av;}
-  const s=0.85/(pk||1);for(let i=0;i<N;i++)d[i]*=s;out.push(d);}
+  const s=spitze/(pk||1);for(let i=0;i<N;i++)d[i]*=s;out.push(d);}
  return out;}
-function makeLoop(secs,ch,gen){
- const sr=ctx.sampleRate,data=loopData(secs,ch,gen,sr),buf=ctx.createBuffer(ch,data[0].length,sr);
+function makeLoop(secs,ch,gen,spitze){
+ const sr=ctx.sampleRate,data=loopData(secs,ch,gen,sr,spitze),buf=ctx.createBuffer(ch,data[0].length,sr);
  data.forEach((d,c)=>buf.getChannelData(c).set(d));return buf;}
 
 /* ---------- Audio graph ---------- */
@@ -263,7 +271,7 @@ function currentBeat(){if(!ctx)return state.fStart;if(!state.ramp)return state.f
  const k=Math.min(1,(ctx.currentTime-startT)/(state.ramp*60));return state.fStart+(state.fEnd-state.fStart)*k;}
 function buildLayers(){
  const src=b=>{const s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.start();return s;};
- const brownBuf=makeLoop(20,2,genBrown),pinkBuf=makeLoop(16,2,genPink),rainBuf=makeLoop(24,2,genRain);
+ const brownBuf=makeLoop(20,2,genBrown),pinkBuf=makeLoop(16,2,genPink),rainBuf=makeLoop(24,2,genRain,RAIN_PK);
  G.lg={};LAYERS.forEach(l=>{const g=ctx.createGain();g.gain.value=layerCurve(l.id,state.layers[l.id]||0);g.connect(G.fade);G.lg[l.id]=g;});
  // Regen
  const rlp=ctx.createBiquadFilter();rlp.type='lowpass';rlp.frequency.value=7500;src(rainBuf).connect(rlp);rlp.connect(G.lg.rain);
@@ -353,7 +361,7 @@ $('wake').onchange=e=>{state.wake=e.target.checked;save();if(state.wake&&playing
 const OSR=22050,LOOP_S=200,FADE_S=60,TAU=Math.PI*2;
 const SQN=(()=>{let m=0;for(let i=0;i<2000;i++){const x=TAU*i/2000;m=Math.max(m,Math.abs(Math.sin(x)+Math.sin(3*x)/3+Math.sin(5*x)/5));}return 1/m;})();
 let noiseCache=null;
-function getNoise(){if(!noiseCache)noiseCache={rain:loopData(25,2,genRain,OSR),brown:loopData(20,2,genBrown,OSR),pink:loopData(20,2,genPink,OSR)};return noiseCache;}
+function getNoise(){if(!noiseCache)noiseCache={rain:loopData(25,2,genRain,OSR,RAIN_PK),brown:loopData(20,2,genBrown,OSR),pink:loopData(20,2,genPink,OSR)};return noiseCache;}
 function makeEngine(cfg){
  const nz=getNoise(),sr=OSR;
  const gb=beatCurve(cfg.beat),gr=layerCurve('rain',cfg.layers.rain||0),go=layerCurve('ocean',cfg.layers.ocean||0),gw=layerCurve('brown',cfg.layers.brown||0),gp=layerCurve('pink',cfg.layers.pink||0);
